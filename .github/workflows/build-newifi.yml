@@ -1,0 +1,35 @@
+name: Build Padavan NEWIFI Default
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip libtool-bin curl cmake gperf gawk flex bison nano xxd \
+            fakeroot kmod cpio git python3-docutils gettext automake autopoint \
+            texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev \
+            libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget libc-dev-bin
+
+      - name: Download prebuilt toolchain
+        run: |
+          cd toolchain-mipsel
+          ./dl_toolchain.sh
+
+      - name: Build NEWIFI default firmware
+        run: |
+          cd trunk
+          fakeroot ./build_firmware_modify NEWIFI
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEWIFI-default-firmware
+          path: trunk/images/*.trx
